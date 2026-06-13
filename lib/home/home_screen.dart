@@ -9,7 +9,9 @@ import 'create_or_rename_file_dialog.dart';
 import 'create_or_rename_folder_dialog.dart';
 
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key});
+  final Function(ThemeMode) onChangeTheme;
+
+  const HomeScreen({super.key, required this.onChangeTheme});
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -46,6 +48,18 @@ class _HomeScreenState extends State<HomeScreen> {
               _createNewFile("");
             },
             icon: Icon(Icons.note_add_outlined),
+          ),
+          PopupMenuButton<ThemeMode>(
+            onSelected: (ThemeMode mode) {
+              widget.onChangeTheme(mode);
+            },
+            itemBuilder: (cotext) {
+              return [
+                PopupMenuItem(value: ThemeMode.light, child: Text("Light")),
+                PopupMenuItem(value: ThemeMode.dark, child: Text("Dark")),
+                PopupMenuItem(value: ThemeMode.system, child: Text("System")),
+              ];
+            },
           ),
         ],
       ),
