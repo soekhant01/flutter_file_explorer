@@ -67,18 +67,20 @@ class _HomeScreenState extends State<HomeScreen> {
         slivers: [
           SliverToBoxAdapter(
             child: ListTile(
-              leading: IconButton(
-                onPressed: _currentLocation == ""
-                    ? null
-                    : () {
-                        List<String> directory = _currentLocation.split("/");
-                        directory.removeLast();
-                        _currentLocation = directory.join("/");
-                        _loadFileAndFolder(_currentLocation);
-                      },
+              leading: _currentLocation.isEmpty
+                  ? null
+                  : IconButton(
+                onPressed: () {
+                  List<String> directoryList = _currentLocation.split(
+                    "/",
+                  );
+                  directoryList.removeLast();
+                  _currentLocation = directoryList.join("/");
+                  _loadFileAndFolder(_currentLocation);
+                },
                 icon: Icon(Icons.arrow_back_ios),
               ),
-              title: Text(_currentLocation.isEmpty ? "/" : _currentLocation),
+              title: _backPath(_currentLocation),
             ),
           ),
           SliverList.builder(
@@ -196,6 +198,36 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ],
       ),
+    );
+  }
+
+  Widget _backPath(String path) {
+    final splitPath = path.split("/").where((e) => e.isNotEmpty).toList();
+    if (splitPath.isEmpty) {
+      return Text("/");
+    }
+
+    List<String> currentPath = [];
+    return Wrap(
+      children: List.generate(splitPath.length, (index) {
+        currentPath = splitPath.sublist(0, index + 1);
+        final fullPath = "/${currentPath.join("/")}";
+        return Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            GestureDetector(
+              onTap: () {
+                setState(() {
+                  _currentLocation = fullPath;
+                });
+                _loadFileAndFolder(fullPath);
+              },
+              child: Text(splitPath[index]),
+            ),
+            if (index != splitPath.length - 1) Text("/"),
+          ],
+        );
+      }),
     );
   }
 
